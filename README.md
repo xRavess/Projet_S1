@@ -51,17 +51,7 @@ Le projet est organisé en plusieurs modules :
 
 ## Compilation et exécution
 
-Pour compiler le projet, ouvrir un terminal dans le dossier du projet et exécuter la commande :
-
-`make`
-
-Pour lancer le programme :
-
-`./crash_tech`
-
-Pour supprimer les fichiers générés lors de la compilation :
-
-`make clean`
+a mettre 
 
 ## Objectifs pédagogiques
 
