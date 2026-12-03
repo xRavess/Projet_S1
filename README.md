@@ -53,20 +53,6 @@ Le projet est organisé en plusieurs modules :
 
 a mettre 
 
-## Objectifs pédagogiques
-
-Ce projet nous permet de développer des compétences en :
-
-- Programmation en C ;
-- Gestion de la mémoire ;
-- Manipulation de fichiers ;
-- Utilisation de structures de données ;
-- Algorithmique et optimisation ;
-- Travail en équipe.
-
-## État d'avancement
-
-Projet en cours de développement.
 
 ## Auteurs
 
