@@ -1,6 +1,5 @@
 #ifndef YEAR_DATA_H
 #define YEAR_DATA_H
-
 #define NB_ANNEES 20
 
 typedef struct Statistiques_Annee {
@@ -24,6 +23,11 @@ typedef struct Victime{
     int motif_trajet;
 }Victime;
 
+typedef struct Accident {
+    int annee;
+    int id_collision; 
+}Accident;
+
 void initialiserAnnees(Statistiques_Annee, tab[NB_ANNEES]);
 
 void compterGravite(Statistiques_Annee tab[NB_ANNEES], int annee, int gravite);
@@ -31,5 +35,17 @@ void compterGravite(Statistiques_Annee tab[NB_ANNEES], int annee, int gravite);
 void afficheStatistiques(Statistiques_Annee, tab[NB_ANNEES], int annee);
 
 void menuAnnee(Statistiques_Annee, tab[NB_ANNEES]);
+
+void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v);
+
+void accident(Accident **accidents, int *capacite, int *nb_accidents_enregistres, int annee, int id_collision);
+
+int comparerAccidents(const void *a, const void *b);
+
+void trierAccidents(Accident *accidents, int nb_accidents_enregistres);
+
+void trierAccidents(Accident *accidents, int nb_accidents_enregistres);
+
+void compterAccidents(Statistiques_Annee tab[NB_ANNEES], Accident *accidents, int nb_accidents_enregistres);
 
 #endif
