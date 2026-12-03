@@ -145,6 +145,17 @@ int obtenirStatistiquesFiltrees(StatsAge stats, int filtreGenre, int filtreRole)
 
 
 
+// Libère toute la mémoire de la liste chaînée des âges
+void libererListeAge(NodeAge* tete) {
+    NodeAge* courant = tete;
+    while (courant != NULL) {
+        NodeAge* suivant = courant->suivant;
+        free(courant); 
+        courant = suivant; 
+    }
+}
+
+
 
 
 
