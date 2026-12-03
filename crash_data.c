@@ -22,7 +22,7 @@ typedef struct vehicule{
 } Vehicule;
 
 typedef struct arbre{
-	uint64_t cle;        //année * 100000000 + collision_id
+	uint64_t cle;   //année * 100000000 + collision_id
 	struct arbre * fg;
 	struct arbre * fd;
     Vehicule *vehicules;
@@ -62,6 +62,18 @@ Vehicule * creerVehicule(const char *id, int8_t trajet){
     v->victimes = NULL;
     v->suivant = NULL;
     return v;
+}
+
+Vehicule * rechercherVehicule(Arbre *a, const char *id){
+    for(Vehicule *v  = a->vehicules; v!=NULL; v = v->suivant){
+        if(strncmp(v->id, id, 3) == 0 ) return v;
+    }
+    return NULL;
+}
+
+void ajouterVictime(Vehicule *v, Victime *vic){
+    vic->suivant = v->victimes;
+    v->victimes = vic;
 }
 
 Arbre * creerAVL(uint64_t cle){
@@ -132,14 +144,14 @@ Arbre * insererAVL(Arbre * a, uint64_t cle, int *h, Arbre **noeud){
         *noeud = a;
         return a;
     }
-    if(cle == a->cle){          // accident déjà présent
+    if(cle == a->cle){
         *h = 0;
         *noeud = a;
         return a;
     }
     if(cle < a->cle){
         a->fg = insererAVL(a->fg, cle, h, noeud);
-        *h = -*h;               // pousser à gauche diminue l'équilibre
+        *h = -*h;
     } else {
         a->fd = insererAVL(a->fd, cle, h, noeud);
     }
@@ -174,7 +186,7 @@ int main(int argc, char *argv[]){
     }
 
     char ligne[256];
-    fgets(ligne, sizeof ligne, ficher);      // en-tête
+    fgets(ligne, sizeof ligne, ficher);
     while(fgets(ligne, sizeof ligne, ficher) != NULL){
         printf("%s", ligne);
     }
