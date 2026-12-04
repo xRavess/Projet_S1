@@ -28,13 +28,13 @@ typedef struct Accident {
     int id_collision; 
 }Accident;
 
-void initialiserAnnees(Statistiques_Annee, tab[NB_ANNEES]);
+void initialiserAnnees(Statistiques_Annee tab[NB_ANNEES]);
 
 void compterGravite(Statistiques_Annee tab[NB_ANNEES], int annee, int gravite);
 
-void afficheStatistiques(Statistiques_Annee, tab[NB_ANNEES], int annee);
+void afficherStatistiques(int annee, Statistiques_Annee tab[NB_ANNEES]);
 
-void menuAnnee(Statistiques_Annee, tab[NB_ANNEES]);
+void menuAnnee(Statistiques_Annee tab[NB_ANNEES]);
 
 void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v);
 
@@ -44,8 +44,8 @@ int comparerAccidents(const void *a, const void *b);
 
 void trierAccidents(Accident *accidents, int nb_accidents_enregistres);
 
-void trierAccidents(Accident *accidents, int nb_accidents_enregistres);
-
 void compterAccidents(Statistiques_Annee tab[NB_ANNEES], Accident *accidents, int nb_accidents_enregistres);
+
+void lireCSV(const char *nom_fichier, Statistiques_Annee tab[NB_ANNEES], Accident **accidents, int *capacite, int *nb_accidents_enregistres);
 
 #endif
