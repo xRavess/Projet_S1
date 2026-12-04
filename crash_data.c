@@ -171,6 +171,50 @@ void afficherInfixe(Arbre * a){
     afficherInfixe(a->fd);
 }
 
+Arbre * rechercherAVL(Arbre *a, uint64_t cle){
+    while(a != NULL && a->cle != cle){
+        a(cle < a->cle) ? a->fg : a->fd;
+    }
+    return a;
+}
+
+static const char * texteGravite(uint8_t g){
+    switch(g){
+        case 1: return "indemne";
+        case 2: return "tué";
+        case 3: return "blessé grave";
+        case 4: return "blessé leger";
+        default: return "non renseigné";
+    }
+}
+
+static const char * texteType(uint8_t t){
+    switch(t){
+        case 1: return "conducteur";
+        case 2: return "passager";
+        case 3: return "pieton";
+        default: return "inconnu";
+    }
+}
+
+static const char * texteGenre(uint8_t g){
+    if(g == 1) return "masculin";
+    if(g == 2) return "feminin";
+    return "non revelé";
+}
+
+static const char * texteTrajet(uint8_t t){
+    switch(t){
+        case 1: return "domicile-travail";
+        case 2: return "domicile-ecole";
+        case 3: return "course";
+        case 4: return "déplacement professionel";
+        case 5: return "loisir";
+        default: return(t>=6) ? "autre" : "non renseigné";
+    }
+}
+
+
 
 int main(int argc, char *argv[]){
     if(argc < 2){
@@ -244,8 +288,7 @@ int main(int argc, char *argv[]){
         }
 
 
-        ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]),
-                                         (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
+        ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]), (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
     }
 
     fclose(fichier);
