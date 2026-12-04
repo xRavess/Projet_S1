@@ -204,3 +204,90 @@ int main(int argc, char *argv[]){
 
     return 0;
 }
+
+
+int main(int argc, char *argv[]){
+    if(argc < 2){
+        fprintf(stderr, "Usage : %s fichier.csv\n", argv[0]);
+        return 1;
+    }
+    const char *chemin = argv[1];
+
+    FILE *fichier = fopen(chemin, "r");
+    if(fichier == NULL){
+        fprintf(stderr, "Erreur : impossible d'ouvrir %s\n", chemin);
+        exit(1);
+    }
+
+    char ligne[256];
+    if(fgets(ligne, sizeof ligne, fichier) == NULL){     // en-tête
+        fprintf(stderr, "Erreur : fichier vide\n");
+        exit(1);
+    }
+
+    Arbre *racine = NULL;
+    int numero = 1;
+
+    while(fgets(ligne, sizeof ligne, fichier) != NULL){
+        numero++;
+        ligne[strcspn(ligne, "\r\n")] = '\0';
+        if(ligne[0] == '\0') continue;                   // ligne vide
+
+        // Découpage sur les ';'
+        char *c[9];
+        int n = 0;
+        char *champ = strtok(ligne, ";");
+        while(champ != NULL && n < 9){
+            c[n++] = champ;
+            champ = strtok(NULL, ";");
+        }
+        if(n != 9){
+            fprintf(stderr, "Erreur ligne %d : 9 colonnes attendues\n", numero);
+            exit(1);
+        }
+        if(strlen(c[2]) > 3){
+            fprintf(stderr, "Erreur ligne %d : vehicle_id trop long\n", numero);
+            exit(1);
+        }
+
+        // Conversion des champs
+        int annee = atoi(c[0]);
+        if(annee < 1900 || annee > 2100){
+            fprintf(stderr, "Erreur ligne %d : annee invalide\n", numero);
+            exit(1);
+        }
+        uint64_t cle = (uint64_t)annee * 100000000ULL + (uint64_t)atol(c[1]);
+
+        int naissance = atoi(c[7]);
+        int age = annee - naissance;
+        if(naissance <= 0 || age < 0 || age > 254) age = 255;   // âge inconnu
+
+        int trajet = atoi(c[8]);
+
+        // Insertion dans l'AVL
+        int h = 0;
+        Arbre *noeud = NULL;
+        racine = insererAVL(racine, cle, &h, &noeud);
+
+        // Véhicule : on le cherche, sinon on le crée
+        Vehicule *veh = rechercherVehicule(noeud, c[2]);
+        if(veh == NULL){
+            veh = creerVehicule(c[2], (int8_t)trajet);
+            veh->suivant = noeud->vehicules;
+            noeud->vehicules = veh;
+        } else if(veh->trajet <= 0 && trajet > 0){
+            veh->trajet = (int8_t)trajet;
+        }
+
+        // Victime
+        ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]),
+                                         (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
+    }
+
+    fclose(fichier);
+
+    afficherInfixe(racine);      // test temporaire
+
+    // TODO : menu de recherche, puis libererAVL(racine)
+    return 0;
+}
