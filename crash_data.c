@@ -179,40 +179,6 @@ int main(int argc, char *argv[]){
     }
     const char *chemin = argv[1];
 
-    FILE *ficher = fopen(chemin, "r");
-    if(ficher == NULL){
-        fprintf(stderr, "Erreur : impossible d'ouvrir %s\n", chemin);
-        exit(1);
-    }
-
-    char ligne[256];
-    fgets(ligne, sizeof ligne, ficher);
-    while(fgets(ligne, sizeof ligne, ficher) != NULL){
-        printf("%s", ligne);
-    }
-
-    fclose(ficher);
-
-    Arbre *racine = NULL, *noeud;
-    int h;
-    uint64_t test[] = {5, 3, 8, 1, 2, 9, 10, 7, 4, 6};
-    for(int i = 0; i < 10; i++){
-        h = 0;
-        racine = insererAVL(racine, test[i], &h, &noeud);
-    }
-    afficherInfixe(racine);
-
-    return 0;
-}
-
-
-int main(int argc, char *argv[]){
-    if(argc < 2){
-        fprintf(stderr, "Usage : %s fichier.csv\n", argv[0]);
-        return 1;
-    }
-    const char *chemin = argv[1];
-
     FILE *fichier = fopen(chemin, "r");
     if(fichier == NULL){
         fprintf(stderr, "Erreur : impossible d'ouvrir %s\n", chemin);
@@ -220,7 +186,7 @@ int main(int argc, char *argv[]){
     }
 
     char ligne[256];
-    if(fgets(ligne, sizeof ligne, fichier) == NULL){     // en-tête
+    if(fgets(ligne, sizeof ligne, fichier) == NULL){
         fprintf(stderr, "Erreur : fichier vide\n");
         exit(1);
     }
@@ -231,9 +197,9 @@ int main(int argc, char *argv[]){
     while(fgets(ligne, sizeof ligne, fichier) != NULL){
         numero++;
         ligne[strcspn(ligne, "\r\n")] = '\0';
-        if(ligne[0] == '\0') continue;                   // ligne vide
+        if(ligne[0] == '\0') continue;
 
-        // Découpage sur les ';'
+        // on enleve les ;
         char *c[9];
         int n = 0;
         char *champ = strtok(ligne, ";");
@@ -250,7 +216,6 @@ int main(int argc, char *argv[]){
             exit(1);
         }
 
-        // Conversion des champs
         int annee = atoi(c[0]);
         if(annee < 1900 || annee > 2100){
             fprintf(stderr, "Erreur ligne %d : annee invalide\n", numero);
@@ -260,16 +225,15 @@ int main(int argc, char *argv[]){
 
         int naissance = atoi(c[7]);
         int age = annee - naissance;
-        if(naissance <= 0 || age < 0 || age > 254) age = 255;   // âge inconnu
+        if(naissance <= 0 || age < 0 || age > 254) age = 255;
 
         int trajet = atoi(c[8]);
 
-        // Insertion dans l'AVL
+
         int h = 0;
         Arbre *noeud = NULL;
         racine = insererAVL(racine, cle, &h, &noeud);
 
-        // Véhicule : on le cherche, sinon on le crée
         Vehicule *veh = rechercherVehicule(noeud, c[2]);
         if(veh == NULL){
             veh = creerVehicule(c[2], (int8_t)trajet);
@@ -279,15 +243,14 @@ int main(int argc, char *argv[]){
             veh->trajet = (int8_t)trajet;
         }
 
-        // Victime
+
         ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]),
                                          (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
     }
 
     fclose(fichier);
 
-    afficherInfixe(racine);      // test temporaire
+    afficherInfixe(racine);
 
-    // TODO : menu de recherche, puis libererAVL(racine)
     return 0;
 }
