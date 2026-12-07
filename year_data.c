@@ -1,9 +1,9 @@
-#include <stdio.h>       
-#include <stdlib.h>      
-#include "year_data.h"   
+#include <stdio.h>
+#include <stdlib.h>
+#include "year_data.h"
 
 
-//  Initialiser le tableau des 20 années
+// Initialiser le tableau des 20 années
 void initialiserAnnees(Statistiques_Annee tab[NB_ANNEES]) {
 
     for (int i = 0; i < NB_ANNEES; i++) { // On parcourt les 20 cases
@@ -25,7 +25,7 @@ void compterGravite(Statistiques_Annee tab[NB_ANNEES], int annee, int gravite) {
 
     if (i < 0 || i >= NB_ANNEES) { // On vérifie que la case existe
         printf("Erreur : année invalide\n");
-        exit(1); // 
+        exit(1);
     }
 
     if (gravite == 1) {
@@ -41,12 +41,12 @@ void compterGravite(Statistiques_Annee tab[NB_ANNEES], int annee, int gravite) {
         tab[i].nb_blesses_legers++; // On ajoute un blessé léger
     }
     else {
-        return;
+        return; // On ignore les valeurs de gravité non reconnues
     }
 }
 
 
-//Afficher les statistiques d'une année
+// Afficher les statistiques d'une année
 void afficherStatistiques(int annee, Statistiques_Annee tab[NB_ANNEES]) {
 
     int i = annee - 2005; // On retrouve la case correspondant à l'année
@@ -56,7 +56,6 @@ void afficherStatistiques(int annee, Statistiques_Annee tab[NB_ANNEES]) {
         return;
     }
 
-    // On affiche les résultats déjà enregistrés dans le tableau
     printf("\n----------------------------------------\n");
     printf("       STATISTIQUES DE L'ANNEE %d\n", annee);
     printf("\n----------------------------------------\n");
@@ -71,7 +70,7 @@ void afficherStatistiques(int annee, Statistiques_Annee tab[NB_ANNEES]) {
 }
 
 
-//Créer le menu de YEAR_DATA
+// Créer le menu de YEAR_DATA
 void menuAnnee(Statistiques_Annee tab[NB_ANNEES]) {
 
     int annee;
@@ -104,7 +103,7 @@ void menuAnnee(Statistiques_Annee tab[NB_ANNEES]) {
 }
 
 
-//Traiter les informations d'une victime
+// Traiter les informations d'une victime
 void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v) {
 
     int annee = v.annee;     // On récupère l'année de l'accident
@@ -114,40 +113,30 @@ void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v) {
 }
 
 
-//Enregistrer les accidents dans un tableau dynamique
+// Enregistrer les accidents dans un tableau dynamique
 void accident(Accident **accidents, int *capacite, int *nb_accidents_enregistres, int annee, int id_collision) {
-
-    // Accident **accidents : permet de modifier l'adresse du tableau
-    // int *capacite : permet de modifier la capacité du tableau
-    // int *nb_accidents_enregistres : nombre de cases déjà occupées
-    // int annee : année de l'accident
-    // int id_collision : identifiant de l'accident
 
     if (*nb_accidents_enregistres >= *capacite) { // Si le tableau est plein
 
         *capacite = *capacite * 2; // On double sa capacité
 
-        Accident *tmp = realloc(*accidents,
-                                *capacite * sizeof(Accident));
-        // realloc permet d'agrandir le tableau déjà existant
+        Accident *tmp = realloc(*accidents, *capacite * sizeof(Accident));
 
-        if (tmp == NULL) { // Si la réallocation a échoué
+        if (tmp == NULL) {
 
             printf("Erreur : réallocation mémoire impossible\n");
 
-            free(*accidents); // On libère l'ancien tableau
-            exit(4);          // On arrête le programme
+            free(*accidents);
+            exit(4);
         }
 
         *accidents = tmp; // On récupère l'adresse du tableau agrandi
     }
 
     // On ajoute l'année dans la prochaine case disponible
-
     (*accidents)[*nb_accidents_enregistres].annee = annee;
 
     // On ajoute l'identifiant dans cette même case
-
     (*accidents)[*nb_accidents_enregistres].id_collision = id_collision;
 
     (*nb_accidents_enregistres)++; // On augmente le nombre de cases occupées
@@ -161,37 +150,38 @@ int comparerAccidents(const void *a, const void *b) {
     const Accident *a2 = b; // On récupère le deuxième accident
 
     if (a1->annee < a2->annee) {
-        return -1; // Le premier accident est placé avant le deuxième
+        return -1;
     }
 
     if (a1->annee > a2->annee) {
-        return 1; // Le premier accident est placé après le deuxième
+        return 1;
     }
 
     // Si les années sont identiques, on compare les identifiants
 
     if (a1->id_collision < a2->id_collision) {
-        return -1; // Le premier identifiant est plus petit
+        return -1;
     }
 
     if (a1->id_collision > a2->id_collision) {
-        return 1; // Le premier identifiant est plus grand
+        return 1;
     }
 
-    return 0; // Même année et même identifiant : même accident
+    return 0; // Même année et même identifiant
 }
 
 
-//Trier les accidents avec un tri par sélection
+// Trier les accidents par année puis par identifiant
 void trierAccidents(Accident *accidents, int nb_accidents_enregistres) {
 
     qsort(accidents, nb_accidents_enregistres,
           sizeof(Accident), comparerAccidents);
 }
 
-//Compter les accidents sans compter les doublons
+
+// Compter les accidents sans doublons
 void compterAccidents(Statistiques_Annee tab[NB_ANNEES], Accident *accidents, int nb_accidents_enregistres) {
-    
+
     for (int i = 0; i < nb_accidents_enregistres; i++) { // On parcourt le tableau des accidents après l'avoir trié
 
         // On compte l'accident si :
@@ -199,24 +189,20 @@ void compterAccidents(Statistiques_Annee tab[NB_ANNEES], Accident *accidents, in
         // OU son année est différente de celle du précédent
         // OU son identifiant est différent de celui du précédent
 
-        if (i == 0 ||
-            accidents[i].annee != accidents[i-1].annee ||
-            accidents[i].id_collision != accidents[i-1].id_collision) {
-
+        if (i == 0 || accidents[i].annee != accidents[i-1].annee || accidents[i].id_collision != accidents[i-1].id_collision) {
+            
             int indice = accidents[i].annee - 2005; // On retrouve la bonne case
 
             if (indice >= 0 && indice < NB_ANNEES) { // On vérifie les bornes
 
-                tab[indice].nb_accidents++; // On compte un nouvel accident
+                tab[indice].nb_accidents++;
             }
         }
-
-        // Si l'année ET l'identifiant sont identiques à ceux
-        // de l'accident précédent, on ne compte pas le doublon.
     }
 }
 
 
+// Lire et traiter les données du fichier CSV
 void lireCSV(const char *nom_fichier,
              Statistiques_Annee tab[NB_ANNEES],
              Accident **accidents,
@@ -232,6 +218,7 @@ void lireCSV(const char *nom_fichier,
 
     char ligne[256];
 
+    // On passe la première ligne contenant les noms des colonnes
     if (fgets(ligne, sizeof(ligne), fichier) == NULL) {
         fclose(fichier);
         return;
@@ -239,11 +226,23 @@ void lireCSV(const char *nom_fichier,
 
     Victime v;
 
-    while (fscanf(fichier, "%d;%d;%d;%d;%d;%d;%d;%d;%d", &v.annee, &v.id_collision, &v.id_vehicule, &v.emplacement, &v.type_utilisateur, &v.gravite, &v.genre, &v.annee_naissance, &v.motif_trajet) == 9) {
+    // On récupère les neuf informations de chaque victime
+    while (fscanf(fichier, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
+                  &v.annee,
+                  &v.id_collision,
+                  &v.id_vehicule,
+                  &v.emplacement,
+                  &v.type_utilisateur,
+                  &v.gravite,
+                  &v.genre,
+                  &v.annee_naissance,
+                  &v.motif_trajet) == 9) {
 
-        traiterVictime(tab, v);
+        traiterVictime(tab, v); // On compte la victime selon sa gravité
 
-        accident(accidents, capacite, nb_accidents_enregistres, v.annee, v.id_collision);
+        // On enregistre l'accident dans le tableau dynamique
+        accident(accidents, capacite, nb_accidents_enregistres,
+                 v.annee, v.id_collision);
     }
 
     fclose(fichier);
