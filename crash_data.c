@@ -1,49 +1,25 @@
-#include<stdio.h>
-#include<stdlib.h>
-#include<stdint.h>
-#include<string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "crash_data.h"
 
-#define max(a,b) ((a)>(b) ? (a):(b))
-#define min(a,b) ((a)<(b) ? (a):(b))
+#define TAILLE_LIGNE 256
+#define NB_COLONNES 9
+#define AGE_INCONNU 255
 
-typedef struct victime{
-    uint8_t age;
-    uint8_t type;
-    uint8_t genre;
-    uint8_t gravite;
-    struct victime * suivant;
-} Victime;
-
-typedef struct vehicule{
-    char id[4];
-    int8_t trajet;
-    Victime *victimes;
-    struct vehicule * suivant;
-} Vehicule;
-
-typedef struct arbre{
-	uint64_t cle;   //année * 100000000 + collision_id
-	struct arbre * fg;
-	struct arbre * fd;
-    Vehicule *vehicules;
-	int8_t eq;
-}Arbre;
-
-/*On utilise uint8_t et uint64_t pour une meilleur gestion de l'espace.
-Aussi pour etre sur que la taille souhaite soit pris en compte sur tout les ordinateurs, meme windows en 32bit.*/
-
+/* ---------- Creation et gestion des listes ---------- */
 
 Victime * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite){
     Victime *v = malloc(sizeof(Victime));
-    if(v==NULL){
-        printf("Erreur de segmentation");
+    if(v == NULL){
+        fprintf(stderr, "Erreur : allocation memoire impossible\n");
         exit(1);
     }
 
     v->age = age;
     v->type = type;
     v->genre = genre;
-    v-> gravite = gravite;
+    v->gravite = gravite;
     v->suivant = NULL;
 
     return v;
@@ -51,8 +27,8 @@ Victime * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite
 
 Vehicule * creerVehicule(const char *id, int8_t trajet){
     Vehicule *v = malloc(sizeof(Vehicule));
-    if(v==NULL){
-        printf("Erreur de segmentation");
+    if(v == NULL){
+        fprintf(stderr, "Erreur : allocation memoire impossible\n");
         exit(1);
     }
 
@@ -65,8 +41,8 @@ Vehicule * creerVehicule(const char *id, int8_t trajet){
 }
 
 Vehicule * rechercherVehicule(Arbre *a, const char *id){
-    for(Vehicule *v  = a->vehicules; v!=NULL; v = v->suivant){
-        if(strncmp(v->id, id, 3) == 0 ) return v;
+    for(Vehicule *v = a->vehicules; v != NULL; v = v->suivant){
+        if(strncmp(v->id, id, 3) == 0) return v;
     }
     return NULL;
 }
@@ -76,160 +52,16 @@ void ajouterVictime(Vehicule *v, Victime *vic){
     v->victimes = vic;
 }
 
-Arbre * creerAVL(uint64_t cle){
-    Arbre * nouveau = malloc(sizeof(Arbre));
-    if(nouveau == NULL){
-        printf("Erreur de segmentation");
-        exit(1);
-    }
+/* ---------- Lecture du fichier CSV ---------- */
 
-    nouveau->cle = cle;
-    nouveau->fg = NULL;
-    nouveau->fd = NULL;
-    nouveau->vehicules = NULL;
-    nouveau->eq = 0;
-
-    return nouveau;
-}
-
-Arbre * rotationGauche(Arbre *a){
-    Arbre *pivot = a->fd;
-    int eq_a = a->eq, eq_p = pivot->eq;
-
-    a->fd = pivot->fg;
-    pivot->fg = a;
-    a->eq = eq_a - max(eq_p, 0) - 1;
-    pivot->eq = min(min(eq_a - 2, eq_a + eq_p - 2), eq_p - 1);
-    return pivot;
-}
-
-Arbre * rotationDroite(Arbre *a){
-    Arbre *pivot = a->fg;
-    int eq_a = a->eq, eq_p = pivot->eq;
-
-    a->fg = pivot->fd;
-    pivot->fd = a;
-    a->eq = eq_a - min(eq_p, 0) + 1;
-    pivot->eq = max(max(eq_a + 2, eq_a + eq_p + 2), eq_p + 1);
-    return pivot;
-}
-
-Arbre * doubleRotationGauche(Arbre *a){
-    a->fd = rotationDroite(a->fd);
-    return rotationGauche(a);
-}
-
-Arbre * doubleRotationDroite(Arbre *a){
-    a->fg = rotationGauche(a->fg);
-    return rotationDroite(a);
-}
-
-Arbre * equilibrerAVL(Arbre * a){
-    if(a->eq >= 2){
-        if(a->fd->eq >= 0) return rotationGauche(a);
-        return doubleRotationGauche(a);
-    }
-    if(a->eq <= -2){
-        if(a->fg->eq <= 0) return rotationDroite(a);
-        return doubleRotationDroite(a);
-    }
-    return a;
-}
-
-
-Arbre * insererAVL(Arbre * a, uint64_t cle, int *h, Arbre **noeud){
-    if(a == NULL){
-        *h = 1;
-        a = creerAVL(cle);
-        *noeud = a;
-        return a;
-    }
-    if(cle == a->cle){
-        *h = 0;
-        *noeud = a;
-        return a;
-    }
-    if(cle < a->cle){
-        a->fg = insererAVL(a->fg, cle, h, noeud);
-        *h = -*h;
-    } else {
-        a->fd = insererAVL(a->fd, cle, h, noeud);
-    }
-    if(*h != 0){
-        a->eq += *h;
-        a = equilibrerAVL(a);
-        *h = (a->eq == 0) ? 0 : 1;
-    }
-    return a;
-}
-
-
-void afficherInfixe(Arbre * a){
-    if(a == NULL) return;
-    afficherInfixe(a->fg);
-    printf("%llu (eq=%d)\n", (unsigned long long)a->cle, a->eq);
-    afficherInfixe(a->fd);
-}
-
-Arbre * rechercherAVL(Arbre *a, uint64_t cle){
-    while(a != NULL && a->cle != cle){
-        a(cle < a->cle) ? a->fg : a->fd;
-    }
-    return a;
-}
-
-static const char * texteGravite(uint8_t g){
-    switch(g){
-        case 1: return "indemne";
-        case 2: return "tué";
-        case 3: return "blessé grave";
-        case 4: return "blessé leger";
-        default: return "non renseigné";
-    }
-}
-
-static const char * texteType(uint8_t t){
-    switch(t){
-        case 1: return "conducteur";
-        case 2: return "passager";
-        case 3: return "pieton";
-        default: return "inconnu";
-    }
-}
-
-static const char * texteGenre(uint8_t g){
-    if(g == 1) return "masculin";
-    if(g == 2) return "feminin";
-    return "non revelé";
-}
-
-static const char * texteTrajet(uint8_t t){
-    switch(t){
-        case 1: return "domicile-travail";
-        case 2: return "domicile-ecole";
-        case 3: return "course";
-        case 4: return "déplacement professionel";
-        case 5: return "loisir";
-        default: return(t>=6) ? "autre" : "non renseigné";
-    }
-}
-
-
-
-int main(int argc, char *argv[]){
-    if(argc < 2){
-        fprintf(stderr, "Usage : %s fichier.csv\n", argv[0]);
-        return 1;
-    }
-    const char *chemin = argv[1];
-
+Arbre * chargerAccidents(const char *chemin){
     FILE *fichier = fopen(chemin, "r");
     if(fichier == NULL){
         fprintf(stderr, "Erreur : impossible d'ouvrir %s\n", chemin);
         exit(1);
     }
 
-    char ligne[256];
+    char ligne[TAILLE_LIGNE];
     if(fgets(ligne, sizeof ligne, fichier) == NULL){
         fprintf(stderr, "Erreur : fichier vide\n");
         exit(1);
@@ -243,16 +75,15 @@ int main(int argc, char *argv[]){
         ligne[strcspn(ligne, "\r\n")] = '\0';
         if(ligne[0] == '\0') continue;
 
-        // on enleve les ;
-        char *c[9];
+        char *c[NB_COLONNES];
         int n = 0;
         char *champ = strtok(ligne, ";");
-        while(champ != NULL && n < 9){
+        while(champ != NULL && n < NB_COLONNES){
             c[n++] = champ;
             champ = strtok(NULL, ";");
         }
-        if(n != 9){
-            fprintf(stderr, "Erreur ligne %d : 9 colonnes attendues\n", numero);
+        if(n != NB_COLONNES){
+            fprintf(stderr, "Erreur ligne %d : %d colonnes attendues\n", numero, NB_COLONNES);
             exit(1);
         }
         if(strlen(c[2]) > 3){
@@ -265,14 +96,18 @@ int main(int argc, char *argv[]){
             fprintf(stderr, "Erreur ligne %d : annee invalide\n", numero);
             exit(1);
         }
-        uint64_t cle = (uint64_t)annee * 100000000ULL + (uint64_t)atol(c[1]);
+        long id = atol(c[1]);
+        if(id < 0 || id > 99999999){
+            fprintf(stderr, "Erreur ligne %d : collision_id invalide\n", numero);
+            exit(1);
+        }
+        uint64_t cle = (uint64_t)annee * 100000000ULL + (uint64_t)id;
 
         int naissance = atoi(c[7]);
         int age = annee - naissance;
-        if(naissance <= 0 || age < 0 || age > 254) age = 255;
+        if(naissance <= 0 || age < 0 || age > 254) age = AGE_INCONNU;
 
         int trajet = atoi(c[8]);
-
 
         int h = 0;
         Arbre *noeud = NULL;
@@ -287,13 +122,120 @@ int main(int argc, char *argv[]){
             veh->trajet = (int8_t)trajet;
         }
 
-
-        ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]), (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
+        ajouterVictime(veh, creerVictime((uint8_t)age, (uint8_t)atoi(c[4]),
+                                         (uint8_t)atoi(c[6]), (uint8_t)atoi(c[5])));
     }
 
     fclose(fichier);
+    return racine;
+}
 
-    afficherInfixe(racine);
+/* ---------- Affichage ---------- */
 
-    return 0;
+static const char * texteGravite(uint8_t g){
+    switch(g){
+        case 1: return "indemne";
+        case 2: return "tué";
+        case 3: return "blessé grave";
+        case 4: return "blessé léger";
+        default: return "non renseigné";
+    }
+}
+
+static const char * texteType(uint8_t t){
+    switch(t){
+        case 1: return "conducteur";
+        case 2: return "passager";
+        case 3: return "piéton";
+        default: return "inconnu";
+    }
+}
+
+static const char * texteGenre(uint8_t g){
+    if(g == 1) return "masculin";
+    if(g == 2) return "féminin";
+    return "non relevé";
+}
+
+static const char * texteTrajet(int8_t t){
+    switch(t){
+        case 1: return "domicile-travail";
+        case 2: return "domicile-école";
+        case 3: return "courses";
+        case 4: return "déplacement professionnel";
+        case 5: return "loisirs";
+        default: return (t >= 6) ? "autre" : "non renseigné";
+    }
+}
+
+void afficherAccident(Arbre *a){
+    printf("\n=== Accident %llu ===\n", (unsigned long long)a->cle);
+    for(Vehicule *v = a->vehicules; v != NULL; v = v->suivant){
+        printf("\nVéhicule %s - trajet : %s\n", v->id, texteTrajet(v->trajet));
+        for(Victime *vic = v->victimes; vic != NULL; vic = vic->suivant){
+            if(vic->age == AGE_INCONNU) printf("  - âge inconnu");
+            else printf("  - %d ans", vic->age);
+            printf(", %s, %s, %s\n", texteGenre(vic->genre),
+                   texteType(vic->type), texteGravite(vic->gravite));
+        }
+    }
+}
+
+/* ---------- Menu ---------- */
+
+void menuRecherche(Arbre *racine){
+    char saisie[64];
+    while(1){
+        printf("\nAnnée de l'accident (0 pour quitter) : ");
+        if(fgets(saisie, sizeof saisie, stdin) == NULL) break;
+        int annee;
+        if(sscanf(saisie, "%d", &annee) != 1 || annee < 0){
+            printf("Saisie invalide.\n");
+            continue;
+        }
+        if(annee == 0) break;
+
+        printf("Identifiant de l'accident : ");
+        if(fgets(saisie, sizeof saisie, stdin) == NULL) break;
+        long id;
+        if(sscanf(saisie, "%ld", &id) != 1 || id < 0 || id > 99999999){
+            printf("Saisie invalide.\n");
+            continue;
+        }
+
+        uint64_t cle = (uint64_t)annee * 100000000ULL + (uint64_t)id;
+        Arbre *trouve = rechercherAVL(racine, cle);
+        if(trouve == NULL) printf("Aucun accident ne correspond à cette recherche.\n");
+        else afficherAccident(trouve);
+    }
+}
+
+/* ---------- Liberation memoire ---------- */
+
+void libererAccidents(Arbre *a){
+    if(a == NULL) return;
+    libererAccidents(a->fg);
+    libererAccidents(a->fd);
+
+    Vehicule *v = a->vehicules;
+    while(v != NULL){
+        Victime *vic = v->victimes;
+        while(vic != NULL){
+            Victime *suivVic = vic->suivant;
+            free(vic);
+            vic = suivVic;
+        }
+        Vehicule *suivVeh = v->suivant;
+        free(v);
+        v = suivVeh;
+    }
+    free(a);
+}
+
+/* ---------- Mode CRASH_DATA ---------- */
+
+void modeCrashData(const char *chemin){
+    Arbre *racine = chargerAccidents(chemin);
+    menuRecherche(racine);
+    libererAccidents(racine);
 }
