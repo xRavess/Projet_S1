@@ -200,7 +200,7 @@ void afficherPyramideAvecPourcentages(NodeAge* tete, int filtreGenre, int filtre
             printf("Age %3d | ", temp->stats.age);
 
             // Dessin de la barre graphique (par exemple : 1 caractère '#' pour chaque 0.5%)
-            int nbCaracteres = (int)(pourcentage * 2); 
+            int nbCaracteres = (int)(pourcentage * 0.5f); 
             for (int i = 0; i < nbCaracteres; i++) {
                 printf("#");
             }
@@ -243,20 +243,6 @@ void menuAgeData(NodeAge* tete) {
     // Appel de la fonction d'affichage avec les choix de l'utilisateur
     afficherPyramideAvecPourcentages(tete, choixGenre, choixRole);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // Fonction pour charger le fichier CSV et remplir la liste chaînée des âges
