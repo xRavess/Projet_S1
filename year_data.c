@@ -172,6 +172,7 @@ int comparerAccidents(const void *a, const void *b) {
 
 
 // Trier les accidents par année puis par identifiant
+// Ce tri permet de regrouper les doublons afin de compter chaque accident une seule fois
 void trierAccidents(Accident *accidents, int nb_accidents_enregistres) {
 
     qsort(accidents, nb_accidents_enregistres,
