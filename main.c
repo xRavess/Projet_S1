@@ -32,8 +32,8 @@ int main(int argc, char *argv[]){
         chemin = nom_fichier;
     }
 
-    if(strcmp(mode, "YEAR_DATA") == 0) modeYearData(chemin);
-    else if(strcmp(mode, "AGE_DATA") == 0) modeAgeData(chemin);
+    if(strcmp(mode, "YEAR_DATA") == 0) menuAnnee(chemin);
+    else if(strcmp(mode, "AGE_DATA") == 0) menuAgeData(chemin);
     else if(strcmp(mode, "CRASH_DATA") == 0) modeCrashData(chemin);
     else {
         fprintf(stderr, "Erreur : mode inconnu '%s'\n", mode);
