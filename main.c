@@ -17,8 +17,8 @@ int main(int argc, char *argv[]) {
     char *chemin = argv[2];
 
     if (strcmp(mode, "YEAR_DATA") == 0) {
-        modeYearData(chemin);
-    }
+    modeYearData(chemin);
+}
     else if (strcmp(mode, "AGE_DATA") == 0) {
         lancerModeAge(chemin);
     }
