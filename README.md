@@ -66,6 +66,6 @@ year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpo
 
 ### Auteurs
 
-BENFELLA Sohane
-HAHA Ella
-RAMACHANDIRANE Vélou
+-  BENFELLA Sohane
+-  HAHA EllaR
+-  RAAMACHANDIRANE Vélou
