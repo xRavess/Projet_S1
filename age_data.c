@@ -5,12 +5,12 @@
 
 /*  1. LECTURE DU FICHIER ET CONSTRUCTION DE LA LISTE CHAINEE */
 
-int calculerAge(Victime* v) {
+int calculerAge(Victime_a* v) {
     return v->annee_incident - v->annee_naissance;
 }
 
 
-int victimeValide(Victime* v) { // Vérifie qu'une victime est exploitable : renvoie 1 si oui, 0 sinon
+int victimeValide(Victime_a* v) { // Vérifie qu'une victime est exploitable : renvoie 1 si oui, 0 sinon
     if (v->role < 1 || v->role > 3) {
         return 0;
     }
@@ -25,7 +25,7 @@ int victimeValide(Victime* v) { // Vérifie qu'une victime est exploitable : ren
 
 
 // Insère un nouvel âge en gardant l'ordre croissant / met à jour les compteurs existants
-ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime* v) {
+ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime_a* v) {
     int age = calculerAge(v);
 
     int g = v->genre;     // Le sujet dit "autre si non relevé" : tout genre différent de 1 ou 2 devient 3
@@ -99,7 +99,7 @@ ChainonAge* chargerFichierCSV(char* nomFichier, int* nbValides, int* nbIgnorees)
             continue;
         }
 
-        Victime v; 
+        Victime_a v; 
         int collision_id, vehicule_id, location, severity, purpose;         // Variables temporaires pour les colonnes dont AGE_DATA n'a pas besoin
 
         // Colonnes : year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose
