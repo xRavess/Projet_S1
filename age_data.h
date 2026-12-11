@@ -10,7 +10,7 @@ typedef struct {
     int annee_naissance;
     int role;   // 1: conducteur, 2: passager, 3: piéton
     int genre;  // 1: masculin, 2: féminin, 3: autre
-} Victime;
+} Victime_a;
 
 
 // Listiques cumulées pour UN âge précis
@@ -28,9 +28,9 @@ typedef struct ChainonAge {
 
 
 // Chargement et construction de la liste
-int calculerAge(Victime* v);
-int victimeValide(Victime* v);
-ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime* v);
+int calculerAge(Victime_a* v);
+int victimeValide(Victime_a* v);
+ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime_a* v);
 ChainonAge* chargerFichierCSV(char* nomFichier, int* nbValides, int* nbIgnorees);
 void libererListeAge(ChainonAge* tete);
 
