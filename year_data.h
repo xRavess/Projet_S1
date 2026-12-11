@@ -11,7 +11,7 @@ typedef struct Statistiques_Annee {
     int nb_blesses_legers;
 } Statistiques_Annee;
 
-typedef struct Victime{
+typedef struct Victime_Year{
     int annee;
     int id_collision;
     int id_vehicule;
@@ -21,7 +21,7 @@ typedef struct Victime{
     int genre;
     int annee_naissance;
     int motif_trajet;
-}Victime;
+}Victime_Year;
 
 typedef struct Accident {
     int annee;
@@ -36,7 +36,7 @@ void afficherStatistiques(int annee, Statistiques_Annee tab[NB_ANNEES]);
 
 void menuAnnee(Statistiques_Annee tab[NB_ANNEES]);
 
-void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v);
+void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime_Year v);
 
 void accident(Accident **accidents, int *capacite, int *nb_accidents_enregistres, int annee, int id_collision);
 
