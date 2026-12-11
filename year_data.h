@@ -48,4 +48,6 @@ void compterAccidents(Statistiques_Annee tab[NB_ANNEES], Accident *accidents, in
 
 void lireCSV(const char *nom_fichier, Statistiques_Annee tab[NB_ANNEES], Accident **accidents, int *capacite, int *nb_accidents_enregistres);
 
+void modeYearData(const char *chemin);
+
 #endif
