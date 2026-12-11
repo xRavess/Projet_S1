@@ -104,7 +104,7 @@ void menuAnnee(Statistiques_Annee tab[NB_ANNEES]) {
 
 
 // Traiter les informations d'une victime
-void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime v) {
+void traiterVictime(Statistiques_Annee tab[NB_ANNEES], Victime_Year v) {
 
     int annee = v.annee;     // On récupère l'année de l'accident
     int gravite = v.gravite; // On récupère la gravité de la victime
@@ -225,7 +225,7 @@ void lireCSV(const char *nom_fichier,
         return;
     }
 
-    Victime v;
+    Victime_Year v;
 
     // On récupère les neuf informations de chaque victime
     while (fscanf(fichier, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
