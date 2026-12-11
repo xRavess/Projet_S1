@@ -34,19 +34,16 @@ ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime* v) {
     }
     int r = v->role;   // déjà vérifié par victimeValide (1, 2 ou 3)
 
-    // Parcourir la liste pour voir si cet âge existe déjà
-    ChainonAge* temp = tete;
+    ChainonAge* temp = tete;     // Parcourir la liste pour voir si cet âge existe déjà
     while (temp != NULL) {
         if (temp->stats.age == age) {
-            // L'âge existe : on incrémente la case croisée (-1 car le tableau commence à 0)
-            temp->stats.compteurs[g - 1][r - 1]++;
+            temp->stats.compteurs[g - 1][r - 1]++;             // L'âge existe : on incrémente la case croisée (-1 car le tableau commence à 0)
             return tete;
         }
         temp = temp->suivant;
     }
 
-    // L'âge n'existe pas : on crée un nouveau chaînon
-    ChainonAge* nv = (ChainonAge*)malloc(sizeof(ChainonAge));
+    ChainonAge* nv = (ChainonAge*)malloc(sizeof(ChainonAge));     // L'âge n'existe pas : on crée un nouveau chaînon
     if (nv == NULL) {
         printf("Erreur : memoire insuffisante.\n");
         exit(1);
@@ -61,14 +58,12 @@ ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime* v) {
     nv->stats.compteurs[g - 1][r - 1] = 1;
     nv->suivant = NULL;
 
-    // Insertion au début
-    if (tete == NULL || age < tete->stats.age) {
+    if (tete == NULL || age < tete->stats.age) {     // Insertion au début
         nv->suivant = tete;
         return nv;
     }
 
-    // Insertion au milieu ou à la fin
-    ChainonAge* courant = tete;
+    ChainonAge* courant = tete;     // Insertion au milieu ou à la fin
     while (courant->suivant != NULL && courant->suivant->stats.age < age) {
         courant = courant->suivant;
     }
@@ -79,8 +74,7 @@ ChainonAge* insererOuMettreAJourAge(ChainonAge* tete, Victime* v) {
 }
 
 
-// Charge le fichier CSV et remplit la liste chaînée des âges
-// nbValides et nbIgnorees sont des pointeurs pour "renvoyer" les deux compteurs au menu
+// Charge le fichier CSV et remplit la liste chaînée des âges // nbValides et nbIgnorees sont des pointeurs pour "renvoyer" les deux compteurs au menu
 ChainonAge* chargerFichierCSV(char* nomFichier, int* nbValides, int* nbIgnorees) {
     ChainonAge* tete = NULL;
     char ligne[1000];
@@ -93,23 +87,20 @@ ChainonAge* chargerFichierCSV(char* nomFichier, int* nbValides, int* nbIgnorees)
         exit(1);
     }
 
-    // La première ligne contient les titres des colonnes : on la saute
-    if (fgets(ligne, sizeof(ligne), fichier) == NULL) {
+    if (fgets(ligne, sizeof(ligne), fichier) == NULL) {     // On saute la 1ère ligne
         printf("Erreur : le fichier %s est vide.\n", nomFichier);
         exit(1);
     }
 
     // Lire le fichier ligne par ligne jusqu'à la fin
-    while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
+    while (fgets(ligne, sizeof(ligne), fichier) != NULL) {     // Lire le fichier jusqu'à la fin
 
-        // Une ligne vide (souvent la dernière du fichier) n'est pas une erreur
-        if (ligne[0] == '\n' || ligne[0] == '\r') {
+        if (ligne[0] == '\n' || ligne[0] == '\r') {         // Une ligne vide n'est pas une erreur
             continue;
         }
 
-        Victime v;
-        int collision_id, vehicule_id, location, severity, purpose;
-        // Variables temporaires pour les colonnes dont AGE_DATA n'a pas besoin
+        Victime v; 
+        int collision_id, vehicule_id, location, severity, purpose;         // Variables temporaires pour les colonnes dont AGE_DATA n'a pas besoin
 
         // Colonnes : year;collision_id;vehicle_id;location;user_type;severity;gender;birth_year;purpose
         int elementsLus = sscanf(ligne, "%d;%d;%d;%d;%d;%d;%d;%d;%d",
@@ -142,8 +133,7 @@ ChainonAge* chargerFichierCSV(char* nomFichier, int* nbValides, int* nbIgnorees)
 }
 
 
-// Libère toute la mémoire de la liste chaînée des âges
-void libererListeAge(ChainonAge* tete) {
+void libererListeAge(ChainonAge* tete) { // Libère toute la mémoire de la liste chaînée des âges
     ChainonAge* courant = tete;
     while (courant != NULL) {
         ChainonAge* suivant = courant->suivant;
@@ -153,39 +143,31 @@ void libererListeAge(ChainonAge* tete) {
 }
 
 
-/* =====================================================================
-   2. CALCULS (FILTRES ET TRANCHES D'AGE)
-   ===================================================================== */
+/* 2. CALCULS (FILTRES ET TRANCHES D'AGE) */
 
-/* Nombre de victimes d'un âge selon les filtres choisis :
-  - filtreGenre : 0 (tous), 1 (homme), 2 (femme), 3 (autre)
-  - filtreRole  : 0 (tous), 1 (conducteur), 2 (passager), 3 (piéton) */
+/* Nombre de victimes d'un âge selon les filtres choisis : Genre : 0 tous, 1 homme, 2 femme, 3 autre. Role : 0 tous, 1 conducteur, 2 passager, 3 piéton */
 int obtenirStatistiquesFiltrees(StatsAge stats, int filtreGenre, int filtreRole) {
     int total = 0;
 
-    // Cas 1 : genre précis ET rôle précis (ex : femmes piétonnes)
-    if (filtreGenre != 0 && filtreRole != 0) {
+    if (filtreGenre != 0 && filtreRole != 0) {     // Cas 1 : genre précis ET rôle précis
         return stats.compteurs[filtreGenre - 1][filtreRole - 1];
     }
 
-    // Cas 2 : genre précis, tous les rôles
-    if (filtreGenre != 0 && filtreRole == 0) {
+    if (filtreGenre != 0 && filtreRole == 0) {      // Cas 2 : genre précis, tous les rôles
         for (int r = 0; r < 3; r++) {
             total += stats.compteurs[filtreGenre - 1][r];
         }
         return total;
     }
 
-    // Cas 3 : rôle précis, tous les genres
-    if (filtreGenre == 0 && filtreRole != 0) {
+    if (filtreGenre == 0 && filtreRole != 0) {     // Cas 3 : rôle précis, tous les genres
         for (int g = 0; g < 3; g++) {
             total += stats.compteurs[g][filtreRole - 1];
         }
         return total;
     }
 
-    // Cas 4 : aucun filtre
-    for (int g = 0; g < 3; g++) {
+    for (int g = 0; g < 3; g++) {     // Cas 4 : aucun filtre
         for (int r = 0; r < 3; r++) {
             total += stats.compteurs[g][r];
         }
@@ -194,8 +176,8 @@ int obtenirStatistiquesFiltrees(StatsAge stats, int filtreGenre, int filtreRole)
 }
 
 
-// Nombre de victimes dont l'âge est entre ageDebut et ageFin (inclus), avec les filtres
-// Si ageDebut == ageFin, on obtient le nombre pour un seul âge
+
+// Nombre de victimes pour une tranche d'âge (ageDebut -> ageFin), avec les filtres
 int compterTranche(ChainonAge* tete, int ageDebut, int ageFin, int filtreGenre, int filtreRole) {
     int total = 0;
     ChainonAge* temp = tete;
@@ -209,8 +191,7 @@ int compterTranche(ChainonAge* tete, int ageDebut, int ageFin, int filtreGenre, 
 }
 
 
-// La liste est triée : le plus grand âge est dans le dernier chaînon
-int ageMaximum(ChainonAge* tete) {
+int ageMaximum(ChainonAge* tete) {   // Liste triée : le plus grand âge est dans le dernier chaînon
     ChainonAge* temp = tete;
     while (temp->suivant != NULL) {
         temp = temp->suivant;
@@ -219,9 +200,7 @@ int ageMaximum(ChainonAge* tete) {
 }
 
 
-/* =====================================================================
-   3. AFFICHAGES
-   ===================================================================== */
+/* 3. AFFICHAGES */
 
 // Dessine une barre de '#' proportionnelle à valeur / max, toujours sur LARGEUR_BARRE caractères
 // aDroite = 1 : la barre est collée à droite (côté hommes de la pyramide)
@@ -317,8 +296,7 @@ void afficherRepartitionRoles(ChainonAge* tete, int filtreGenre, int tranche) {
     int debutMin = (tete->stats.age / tranche) * tranche;
     int debutMax = (ageMax / tranche) * tranche;
 
-    // ÉTAPE A : totaux et plus grande valeur
-    int totalCond = compterTranche(tete, 0, ageMax, filtreGenre, 1);
+    int totalCond = compterTranche(tete, 0, ageMax, filtreGenre, 1);     // totaux et plus grande valeur
     int totalPass = compterTranche(tete, 0, ageMax, filtreGenre, 2);
     int totalPiet = compterTranche(tete, 0, ageMax, filtreGenre, 3);
     int total = totalCond + totalPass + totalPiet;
@@ -334,8 +312,7 @@ void afficherRepartitionRoles(ChainonAge* tete, int filtreGenre, int tranche) {
         if (n > max) max = n;
     }
 
-    // ÉTAPE B : affichage
-    printf("\n================================================================================\n");
+    printf("\n================================================================================\n");     // affichage
     printf("     REPARTITION PAR TYPE D'USAGER");
     if (filtreGenre == 1) printf(" - HOMMES");
     if (filtreGenre == 2) printf(" - FEMMES");
@@ -371,14 +348,13 @@ void afficherRepartitionRoles(ChainonAge* tete, int filtreGenre, int tranche) {
 }
 
 
-// Répartition par âge d'un groupe précis (ex : femmes piétonnes)
-void afficherDistribution(ChainonAge* tete, int filtreGenre, int filtreRole, int tranche) {
+void afficherDistribution(ChainonAge* tete, int filtreGenre, int filtreRole, int tranche) {  // Répartition par âge d'un groupe précis 
     int ageMax = ageMaximum(tete);
     int debutMin = (tete->stats.age / tranche) * tranche;
     int debutMax = (ageMax / tranche) * tranche;
 
-    // ÉTAPE A : total et plus grande valeur
-    int total = compterTranche(tete, 0, ageMax, filtreGenre, filtreRole);
+    int total = compterTranche(tete, 0, ageMax, filtreGenre, filtreRole);     // ÉTAPE A : total et plus grande valeur
+
     if (total == 0) {
         printf("\nAucune donnee ne correspond aux filtres selectionnes.\n");
         return;
@@ -390,8 +366,7 @@ void afficherDistribution(ChainonAge* tete, int filtreGenre, int filtreRole, int
         if (n > max) max = n;
     }
 
-    // ÉTAPE B : affichage
-    printf("\n================================================================================\n");
+    printf("\n================================================================================\n");     // affichage
     printf("     RESULTATS - POURCENTAGES PAR AGE\n");
     printf("     Total des victimes prises en compte : %d\n", total);
     printf("================================================================================\n");
@@ -409,12 +384,9 @@ void afficherDistribution(ChainonAge* tete, int filtreGenre, int filtreRole, int
 }
 
 
-/* =====================================================================
-   4. MENU INTERACTIF
-   ===================================================================== */
+/*    4. MENU INTERACTIF  */
 
-// Lit un nombre entre min et max, et redemande tant que la saisie est mauvaise
-int lireChoix(int min, int max) {
+int lireChoix(int min, int max) { // Lit un nombre entre min et max, et redemande tant que la saisie est mauvaise
     int choix;
     int lu;
     int c;
@@ -423,14 +395,12 @@ int lireChoix(int min, int max) {
         printf("Votre choix (%d a %d) : ", min, max);
         lu = scanf("%d", &choix);
 
-        // Plus rien à lire au clavier (Ctrl+D) : on renvoie min pour ne pas boucler à l'infini
-        if (lu == EOF) {
+        if (lu == EOF) {  // Plus rien à lire au clavier (Ctrl+D) : on renvoie min pour ne pas boucler à l'infini
             printf("\n");
             return min;
         }
 
-        // On vide le reste de la ligne (sinon une lettre tapée resterait bloquée pour toujours)
-        do {
+        do {         // On vide le reste de la ligne (sinon une lettre tapée resterait bloquée pour toujours)
             c = getchar();
         } while (c != '\n' && c != EOF);
 
@@ -442,8 +412,7 @@ int lireChoix(int min, int max) {
 }
 
 
-// Menu principal du mode AGE_DATA : l'utilisateur consulte autant qu'il veut
-void menuAgeData(ChainonAge* tete) {
+void menuAgeData(ChainonAge* tete) { // Menu principal du mode AGE_DATA 
     int choix;
     int choixGenre = 0;
     int choixRole = 0;
@@ -487,8 +456,7 @@ void menuAgeData(ChainonAge* tete) {
 }
 
 
-// Fonction appelée par le main : charge le fichier, lance le menu, libère la mémoire
-void lancerModeAge(char* nomFichier) {
+void lancerModeAge(char* nomFichier) { // Fonction appelée par le main : charge le fichier, lance le menu, libère la mémoire
     int nbValides, nbIgnorees;
 
     printf("Chargement du fichier %s...\n", nomFichier);
