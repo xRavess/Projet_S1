@@ -7,10 +7,10 @@ OBJ = $(SRC:.c=.o)
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
- $(CC) $(CFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) -o $@ $^
 
 %.o: %.c
- $(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 avl.o: avl.c avl.h
 crash_data.o: crash_data.c crash_data.h avl.h
@@ -19,7 +19,6 @@ age_data.o: age_data.c age_data.h
 main.o: main.c crash_data.h year_data.h age_data.h
 
 clean:
- rm -f $(OBJ) $(TARGET)
+	rm -f $(OBJ) $(TARGET)
 
 .PHONY: all clean
-

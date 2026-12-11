@@ -9,8 +9,8 @@
 
 /* ---------- Creation et gestion des listes ---------- */
 
-Victime * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite){
-    Victime *v = malloc(sizeof(Victime));
+victime_c * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite){
+    victime_c *v = malloc(sizeof(victime_c));
     if(v == NULL){
         fprintf(stderr, "Erreur : allocation memoire impossible\n");
         exit(1);
@@ -47,7 +47,7 @@ Vehicule * rechercherVehicule(Arbre *a, const char *id){
     return NULL;
 }
 
-void ajouterVictime(Vehicule *v, Victime *vic){
+void ajouterVictime(Vehicule *v, victime_c *vic){
     vic->suivant = v->victimes;
     v->victimes = vic;
 }
@@ -172,7 +172,7 @@ void afficherAccident(Arbre *a){
     printf("\n=== Accident %llu ===\n", (unsigned long long)a->cle);
     for(Vehicule *v = a->vehicules; v != NULL; v = v->suivant){
         printf("\nVéhicule %s - trajet : %s\n", v->id, texteTrajet(v->trajet));
-        for(Victime *vic = v->victimes; vic != NULL; vic = vic->suivant){
+        for(victime_c *vic = v->victimes; vic != NULL; vic = vic->suivant){
             if(vic->age == AGE_INCONNU) printf("  - âge inconnu");
             else printf("  - %d ans", vic->age);
             printf(", %s, %s, %s\n", texteGenre(vic->genre),
@@ -219,9 +219,9 @@ void libererAccidents(Arbre *a){
 
     Vehicule *v = a->vehicules;
     while(v != NULL){
-        Victime *vic = v->victimes;
+        victime_c *vic = v->victimes;
         while(vic != NULL){
-            Victime *suivVic = vic->suivant;
+            victime_c *suivVic = vic->suivant;
             free(vic);
             vic = suivVic;
         }

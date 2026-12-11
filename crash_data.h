@@ -4,27 +4,27 @@
 #include <stdint.h>
 #include "avl.h"
 
-typedef struct victime{
+typedef struct victime_c{
     uint8_t age;
     uint8_t type;
     uint8_t genre;
     uint8_t gravite;
-    struct victime *suivant;
-} Victime;
+    struct victime_c *suivant;
+} victime_c;
 
 typedef struct vehicule{
     char id[4];
     int8_t trajet;
-    Victime *victimes;
+    victime_c *victimes;
     struct vehicule *suivant;
 } Vehicule;
 
-Victime * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite);
+victime_c * creerVictime(uint8_t age, uint8_t type, uint8_t genre, uint8_t gravite);
 Vehicule * creerVehicule(const char *id, int8_t trajet);
 
 Vehicule * rechercherVehicule(Arbre *a, const char *id);
 
-void ajouterVictime(Vehicule *v, Victime *vic);
+void ajouterVictime(Vehicule *v, victime_c *vic);
 
 Arbre * chargerAccidents(const char *chemin);
 
