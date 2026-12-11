@@ -248,3 +248,34 @@ void lireCSV(const char *nom_fichier,
 
     fclose(fichier);
 }
+
+
+// Lancer le mode YEAR_DATA
+void modeYearData(const char *chemin) {
+
+    Statistiques_Annee tab[NB_ANNEES];
+
+    initialiserAnnees(tab);
+
+    int capacite = 100000;
+    int nb_accidents_enregistres = 0;
+
+    Accident *accidents = malloc(capacite * sizeof(Accident));
+
+    if (accidents == NULL) {
+        printf("Erreur : allocation mémoire impossible\n");
+        exit(1);
+    }
+
+    lireCSV(chemin, tab, &accidents, &capacite,
+            &nb_accidents_enregistres);
+
+    trierAccidents(accidents, nb_accidents_enregistres);
+
+    compterAccidents(tab, accidents, nb_accidents_enregistres);
+
+    free(accidents);
+
+    menuAnnee(tab);
+}
+
